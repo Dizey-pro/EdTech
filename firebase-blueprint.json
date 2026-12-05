@@ -1,0 +1,380 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authenticated platform user profile without PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "activeSchoolId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated user PII such as email and phone number.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "School": {
+      "title": "School",
+      "description": "School tenant configuration and active academic calendar.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "code": { "type": "string", "minLength": 2, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "country": { "type": "string", "maxLength": 80 },
+        "curriculum": { "type": "string", "enum": ["ZIMSEC", "Cambridge", "IB", "Hybrid"] },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "currentTerm": { "type": "string", "enum": ["Term 1", "Term 2", "Term 3"] },
+        "academicYear": { "type": "string", "maxLength": 16 },
+        "gradingRuleVersion": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "code", "country", "curriculum", "ownerId", "currentTerm", "academicYear", "gradingRuleVersion", "createdAt", "updatedAt"]
+    },
+    "SchoolMember": {
+      "title": "SchoolMember",
+      "description": "Role-based membership inside a school tenant.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["admin", "teacher", "student", "parent"] },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "department": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "schoolId", "role", "displayName", "createdAt", "updatedAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Enrolled student academic profile without sensitive contact PII.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "admissionNo": { "type": "string", "minLength": 2, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "classId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "className": { "type": "string", "maxLength": 64 },
+        "gender": { "type": "string", "enum": ["Female", "Male", "Other"] },
+        "status": { "type": "string", "enum": ["active", "suspended", "graduated", "transferred"] },
+        "attendanceRate": { "type": "number" },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "parentUid": { "type": "string", "maxLength": 128 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "admissionNo", "fullName", "classId", "className", "gender", "status", "attendanceRate", "createdBy", "createdAt", "updatedAt"]
+    },
+    "StudentPrivateContact": {
+      "title": "StudentPrivateContact",
+      "description": "Isolated guardian PII for an enrolled student.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "guardianName": { "type": "string", "maxLength": 120 },
+        "guardianPhone": { "type": "string", "maxLength": 32 },
+        "guardianEmail": { "type": "string", "maxLength": 254 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "guardianName", "updatedAt"]
+    },
+    "Classroom": {
+      "title": "Classroom",
+      "description": "Academic class or form group within a school.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "level": { "type": "string", "maxLength": 32 },
+        "stream": { "type": "string", "maxLength": 32 },
+        "teacherName": { "type": "string", "maxLength": 120 },
+        "capacity": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "name", "level", "stream", "teacherName", "capacity", "createdAt", "updatedAt"]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "Curriculum subject offered by the school.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "department": { "type": "string", "maxLength": 64 },
+        "level": { "type": "string", "maxLength": 32 },
+        "teacherName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "code", "name", "department", "level", "teacherName", "createdAt", "updatedAt"]
+    },
+    "MarkRecord": {
+      "title": "MarkRecord",
+      "description": "Student assessment mark and grade record with rule versioning.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "parentUid": { "type": "string", "maxLength": 128 },
+        "classId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectName": { "type": "string", "maxLength": 100 },
+        "term": { "type": "string", "enum": ["Term 1", "Term 2", "Term 3"] },
+        "academicYear": { "type": "string", "maxLength": 16 },
+        "coursework": { "type": "number" },
+        "exam": { "type": "number" },
+        "total": { "type": "number" },
+        "grade": { "type": "string", "maxLength": 8 },
+        "ruleVersion": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["draft", "submitted", "approved", "published"] },
+        "absent": { "type": "boolean" },
+        "teacherComment": { "type": "string", "maxLength": 500 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "studentId", "studentName", "classId", "subjectId", "subjectName", "term", "academicYear", "coursework", "exam", "total", "grade", "ruleVersion", "status", "absent", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only audit record for academic mutations.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "action": { "type": "string", "maxLength": 64 },
+        "targetType": { "type": "string", "maxLength": 64 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "actorUid", "actorName", "action", "targetType", "targetId", "summary", "createdAt"]
+    },
+    "LessonPlan": {
+      "title": "LessonPlan",
+      "description": "Offline-capable curriculum lesson plan and scheme of work entry.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "subjectName": { "type": "string", "maxLength": 100 },
+        "level": { "type": "string", "maxLength": 32 },
+        "topic": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "objectives": { "type": "string", "maxLength": 1200 },
+        "activities": { "type": "string", "maxLength": 2000 },
+        "materials": { "type": "string", "maxLength": 600 },
+        "durationMinutes": { "type": "integer" },
+        "schemeWeek": { "type": "integer" },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "syncVersion": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "authorUid", "authorName", "subjectName", "level", "topic", "objectives", "activities", "durationMinutes", "schemeWeek", "status", "syncVersion", "createdAt", "updatedAt"]
+    },
+    "QuestionItem": {
+      "title": "QuestionItem",
+      "description": "Assessment question bank entry.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectName": { "type": "string", "maxLength": 100 },
+        "topic": { "type": "string", "maxLength": 120 },
+        "level": { "type": "string", "maxLength": 32 },
+        "difficulty": { "type": "string", "enum": ["Foundation", "Standard", "Extension"] },
+        "type": { "type": "string", "enum": ["mcq", "true_false"] },
+        "prompt": { "type": "string", "minLength": 4, "maxLength": 800 },
+        "options": { "type": "array" },
+        "correctIndex": { "type": "integer" },
+        "explanation": { "type": "string", "maxLength": 800 },
+        "approved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "authorUid", "subjectName", "topic", "level", "difficulty", "type", "prompt", "options", "correctIndex", "explanation", "approved", "createdAt", "updatedAt"]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "description": "Published or draft formative quiz assignment.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "subjectName": { "type": "string", "maxLength": 100 },
+        "classId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dueDate": { "type": "string", "maxLength": 32 },
+        "maxAttempts": { "type": "integer" },
+        "questionIds": { "type": "array" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "authorUid", "title", "subjectName", "classId", "dueDate", "maxAttempts", "questionIds", "published", "createdAt", "updatedAt"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Immutable student quiz attempt record.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quizId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "answers": { "type": "array" },
+        "score": { "type": "integer" },
+        "totalQuestions": { "type": "integer" },
+        "percentage": { "type": "number" },
+        "submittedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "quizId", "studentUid", "studentName", "answers", "score", "totalQuestions", "percentage", "submittedAt"]
+    },
+    "StemResource": {
+      "title": "StemResource",
+      "description": "Low-bandwidth STEM study material or lesson resource.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "subjectName": { "type": "string", "maxLength": 100 },
+        "level": { "type": "string", "maxLength": 32 },
+        "topic": { "type": "string", "maxLength": 120 },
+        "type": { "type": "string", "enum": ["notes", "slides", "audio", "video", "simulation"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "summary": { "type": "string", "maxLength": 500 },
+        "contentBody": { "type": "string", "maxLength": 4000 },
+        "sizeKb": { "type": "integer" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "authorUid", "authorName", "subjectName", "level", "topic", "type", "title", "summary", "contentBody", "sizeKb", "published", "createdAt", "updatedAt"]
+    },
+    "DiscussionThread": {
+      "title": "DiscussionThread",
+      "description": "Asynchronous tele-teaching Q&A discussion thread.",
+      "type": "object",
+      "properties": {
+        "schoolId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "authorRole": { "type": "string", "enum": ["admin", "teacher", "student", "parent"] },
+        "subjectName": { "type": "string", "maxLength": 100 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "body": { "type": "string", "minLength": 3, "maxLength": 2000 },
+        "replies": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolId", "authorUid", "authorName", "authorRole", "subjectName", "title", "body", "replies", "createdAt", "updatedAt"]
+    },
+    "DemoRequest": {
+      "title": "DemoRequest",
+      "description": "Public school demonstration and contact request.",
+      "type": "object",
+      "properties": {
+        "schoolName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "contactName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "studentCount": { "type": "string", "maxLength": 32 },
+        "message": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["schoolName", "contactName", "email", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Authenticated user profile (non-PII fields)."
+    },
+    "/users/{userId}/private/info": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII document for user email and phone."
+    },
+    "/schools/{schoolId}": {
+      "schema": { "$ref": "#/entities/School" },
+      "description": "School tenant root document."
+    },
+    "/schools/{schoolId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/SchoolMember" },
+      "description": "Authoritative RBAC membership per school."
+    },
+    "/schools/{schoolId}/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Student roster for a school."
+    },
+    "/schools/{schoolId}/students/{studentId}/private/contact": {
+      "schema": { "$ref": "#/entities/StudentPrivateContact" },
+      "description": "Isolated guardian PII for a student."
+    },
+    "/schools/{schoolId}/classes/{classId}": {
+      "schema": { "$ref": "#/entities/Classroom" },
+      "description": "Classes and streams for a school."
+    },
+    "/schools/{schoolId}/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "Subjects offered by a school."
+    },
+    "/schools/{schoolId}/marks/{markId}": {
+      "schema": { "$ref": "#/entities/MarkRecord" },
+      "description": "Academic mark records and report comments."
+    },
+    "/schools/{schoolId}/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable audit trail for academic actions."
+    },
+    "/schools/{schoolId}/lessonPlans/{planId}": {
+      "schema": { "$ref": "#/entities/LessonPlan" },
+      "description": "Lesson plans and scheme of work entries."
+    },
+    "/schools/{schoolId}/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/QuestionItem" },
+      "description": "Assessment question bank items."
+    },
+    "/schools/{schoolId}/quizzes/{quizId}": {
+      "schema": { "$ref": "#/entities/Quiz" },
+      "description": "Formative quizzes and assignments."
+    },
+    "/schools/{schoolId}/attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Immutable student quiz attempt records."
+    },
+    "/schools/{schoolId}/resources/{resourceId}": {
+      "schema": { "$ref": "#/entities/StemResource" },
+      "description": "STEM hub and learning resources."
+    },
+    "/schools/{schoolId}/discussions/{threadId}": {
+      "schema": { "$ref": "#/entities/DiscussionThread" },
+      "description": "Asynchronous tele-teaching Q&A threads."
+    },
+    "/demoRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/DemoRequest" },
+      "description": "Public demonstration request submissions."
+    }
+  }
+}

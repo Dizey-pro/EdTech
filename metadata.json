@@ -1,0 +1,6 @@
+{
+  "name": "GradFlow Education Cloud",
+  "description": "Minimalist monochrome school academic management, offline-first lesson planning, auto-graded assessments, and STEM learning platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
